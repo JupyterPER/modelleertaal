@@ -1,4 +1,4 @@
-﻿<modelleertaal>
+<modelleertaal>
 N = 5000
 <startwaarden>
 t = 0 's
@@ -11,7 +11,7 @@ g = 9,81 'm/s2
 f = 0,25
 </startwaarden>
 <modelregels>
-'Examen VWO 2021-III Kayak-jumping
+'2021-III Kayak-jumping
 als s > 17,9 dan alfa = 0 eindals
 als s > 20 dan alfa = -42 eindals
 Fzlangs = m*g*sin(alfa)

@@ -1,0 +1,34 @@
+<modelleertaal>
+N=500
+<startvalues>
+// start values
+// in SI units
+v = 0
+x = 0
+t = 0
+dt = 0.01
+m_tractor = 4500
+m_trailer = 7000
+m_block = 5000
+m_tot = m_tractor + m_trailer + m_block
+F_drive = 45000
+chain_factor = 0.081
+F0 = 15e3
+c = 1.2
+</startvalues>
+<modelrules>
+// 2013-II
+// Tractor pulling
+x_block = chain_factor * x
+if x_block > 6.8 then
+ x_block = 6.8
+endif
+Fdrag = F0 + c*m_block*x_block
+Fres = F_drive - Fdrag
+a = Fres / m_tot
+v = v + a*dt
+x = x + v*dt
+t = t + dt
+if v<0 then stop endif
+</modelrules>
+</modelleertaal>

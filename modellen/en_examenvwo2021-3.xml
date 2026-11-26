@@ -1,0 +1,27 @@
+<modelleertaal>
+N = 5000
+<startvalues>
+t = 0 's
+dt = 0.001 's
+s = 0 'm
+v = 0 'm
+m = 69 + 14.5 'kg
+angle = 42 'degrees
+g = ... 'm/s2
+f = 0.25
+</startvalues>
+<modelrules>
+'2021-III Kayak-jumping
+if s > 17.9 then angle = 0 endif
+if s > 20 then angle = -42 endif
+F_along = m*g*sin(angle)
+Fn = ...
+Fdrag = f*Fn
+Fres = F_along - Fdrag
+a = Fres / m
+v = ...
+s = s + v * dt
+if s > 23.8 then stop endif
+t = t + dt
+</modelrules>
+</modelleertaal>

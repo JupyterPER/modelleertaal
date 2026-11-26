@@ -1,0 +1,23 @@
+<modelleertaal>
+N=500
+<startvalues>
+// Start values
+// in SI units
+t = 0
+dt = 0.01
+v = 33.3
+m = 1520
+k = 1.62
+F_roll = 76
+</startvalues>
+<modelrules>
+//2018-I
+//Car coasting to a stop
+Fdrag_air = k * v^2
+Fres = Fdrag_air + F_roll
+a = - Fres / m
+dv = a * dt
+v = v + dv
+t = t + dt
+</modelrules>
+</modelleertaal>

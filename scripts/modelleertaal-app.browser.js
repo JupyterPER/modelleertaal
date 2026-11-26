@@ -154,7 +154,7 @@ Namespace.prototype.referenceVar = function(node) {
 
     // it should exist (but perhaps in "startwaarden" (constNames))
     if ((this.varNames.indexOf(name) == -1) && (this.constNames.indexOf(name) == -1)) {
-        var err = new EvalError('Variabele niet gedefineerd: '+ name + ' Line: '+node.lineNo+" ("+node.astName+")" );
+        var err = new EvalError(mt('var_not_defined')+ name + ' Line: '+node.lineNo+" ("+node.astName+")" );
         throw_custom_error(err, node.astName, node.lineNo);
     }
     return this.varDict[name];
@@ -363,9 +363,9 @@ CodeGenerator.prototype.parseNode = function(node) {
         case 'Print':
                 // print(x) wil stop execution and print "alert()" the value of variable x
                 var internal_var_name = this.namespace.varDict[node.varname];
-                return 'alert("Gestopt: '+node.varname+' = "+'+internal_var_name+'.toPrecision(4));\nbailout=true;\nbreak;';
+                return 'alert("'+mt('stopped_print')+' '+node.varname+' = "+'+internal_var_name+'.toPrecision(4));\nbailout=true;\nbreak;';
         case 'Blank': {
-                var err_blank = new SyntaxError("Vul iets in in plaats van de puntjes ...");
+                var err_blank = new SyntaxError(mt('fill_in_blank'));
                 throw_custom_error(err_blank, node.astName, node.lineNo);
                 break;
                 }
@@ -637,6 +637,19 @@ Model.prototype.parseBogusXMLString = function(xmlString) {
     var action = 0; // 0 = do nothing, 1 = modelregels, 2 = startwaarden
     var equationRe = /([A-Za-z])[ ]*\=[ ]*(\d*)/g;  // Match N = 1000
 
+    // block tags in all languages (mt_syntax in i18n.js is the single
+    // place where languages are added; the tags below are the fallback)
+    var open_tags = { rules: ['<modelregels>', '<modelrules>', '<modelpravidla>'],
+                      start: ['<startwaarden>', '<startvalues>', '<starthodnoty>'] };
+    if (typeof mt_syntax !== 'undefined' && mt_syntax.block_tags) {
+        open_tags = { rules: [], start: [] };
+        for (var bt_lang in mt_syntax.block_tags) {
+            if (!mt_syntax.block_tags.hasOwnProperty(bt_lang)) continue;
+            open_tags.rules.push('<' + mt_syntax.block_tags[bt_lang].rules + '>');
+            open_tags.start.push('<' + mt_syntax.block_tags[bt_lang].start + '>');
+        }
+    }
+
     this.startwaarden = '';
     this.modelregels = '';
 
@@ -654,13 +667,13 @@ Model.prototype.parseBogusXMLString = function(xmlString) {
               if (this.debug) console.log('Found N = '+this.N+' in model.xml');
           }
         }
-        switch(lines[line].replace('\r','')) {
-            // < and > mess things up in the browser
-            case '<modelregels>': { action = 1; continue; }
-            case '</modelregels>': { action = 0; continue; }
-            case '<startwaarden>': { action = 2; continue; }
-            case '</startwaarden>': { action = 0; continue; }
-        }
+        var tag = lines[line].replace('\r','');
+        // < and > mess things up in the browser
+        // block tags of any language are accepted, whatever the GUI language
+        if (open_tags.rules.indexOf(tag) !== -1) { action = 1; continue; }
+        if (open_tags.rules.indexOf(tag.replace('/', '')) !== -1) { action = 0; continue; }
+        if (open_tags.start.indexOf(tag) !== -1) { action = 2; continue; }
+        if (open_tags.start.indexOf(tag.replace('/', '')) !== -1) { action = 0; continue; }
         if (action==1) this.modelregels += lines[line]+'\n';
         if (action==2) this.startwaarden += lines[line]+'\n';
     }
@@ -671,19 +684,31 @@ Model.prototype.parseBogusXMLString = function(xmlString) {
 
 };
 
-Model.prototype.createBogusXMLString = function() {
+Model.prototype.createBogusXMLString = function(lang) {
 
     // TODO replace this with a function that exports all options.
     var Nstring = '';
     if (this.N !== undefined)
             Nstring = 'N = ' + this.N + '\n';
+
+    // block tags follow the language of the GUI. mt_syntax (i18n.js) is
+    // the single place where languages are added; Dutch is the fallback.
+    var rules_tag = 'modelregels';
+    var start_tag = 'startwaarden';
+    if (typeof mt_syntax !== 'undefined' && mt_syntax.block_tags) {
+        var tags = mt_syntax.block_tags[lang] || mt_syntax.block_tags.nl;
+        if (tags) {
+            rules_tag = tags.rules;
+            start_tag = tags.start;
+        }
+    }
     return '<modelleertaal>\n' +
             Nstring +
-            '<startwaarden>\n' +
+            '<' + start_tag + '>\n' +
             this.startwaarden +
-            '\n</startwaarden>\n<modelregels>\n' +
+            '\n</' + start_tag + '>\n<' + rules_tag + '>\n' +
             this.modelregels +
-            '\n</modelregels>\n</modelleertaal>\n';
+            '\n</' + rules_tag + '>\n</modelleertaal>\n';
 };
 
 
@@ -871,6 +896,7 @@ ModelleertaalApp.prototype.load_model = function() {
     if (model_preselected) {
         // try to load model passed with model=... parameter
         var model_url = 'modellen/' + model_preselected + '.xml';
+        this.current_model_fn = model_preselected + '.xml';
         this.load_model_xml_from_url(model_url);
         var reverse_dropdown_val = model_index.findIndex(function(element) {
             return element.url == model_url;
@@ -903,12 +929,12 @@ ModelleertaalApp.prototype.load_model_xml_from_url = function(url) {
         }, // succes();
         error: function(xhr, ajaxOptions, thrownError) {
             if (xhr.status === 0) {
-                alert("Kan model " + url + " niet laden.\nBestaat het model?\nOffline? Zet CORS protection uit");
+                alert(mt('cannot_load_model', url));
             } else {
                 alert(thrownError);
             }
-            $(self.dom_graph).html("Model niet geladen! FOUT.");
-            self.print_status("Status: ERROR.");
+            $(self.dom_graph).html(mt('model_not_loaded_error'));
+            self.print_status(mt('status_error'));
         } // error();
     }); //.ajax
 };
@@ -916,9 +942,81 @@ ModelleertaalApp.prototype.load_model_xml_from_url = function(url) {
 
 ModelleertaalApp.prototype.dropdown_update = function() {
     // maak het drop-down modelkeuze menu uit model.js
+    // only show the demos for the active language. The filename prefix
+    // of a demo gives its language; mt_syntax (i18n.js) is the single
+    // place where languages are added.
+    var lang = (typeof mt_lang !== 'undefined') ? mt_lang : 'nl';
+    var prefixes = (typeof mt_syntax !== 'undefined' && mt_syntax.file_prefixes) ? mt_syntax.file_prefixes : { en: 'en_', sk: 'sk_' };
     $(this.dom_model_keuze).empty();
     for (var i = 0; i < this.model_index.length; i++) {
-        $('<option/>').val(i).text(this.model_index[i].title).appendTo(this.dom_model_keuze);
+        var title = this.model_index[i].title;
+        var url = this.model_index[i].url;
+        var fn = url.split('/').pop();
+        var fn_lang = 'nl';  // no prefix: Dutch (the original language)
+        for (var l in prefixes) {
+            if (prefixes.hasOwnProperty(l) && fn.indexOf(prefixes[l]) === 0) fn_lang = l;
+        }
+        if (fn_lang !== lang) continue;
+        // translate the "empty model" entry (model titles are proper names)
+        if (['Leeg model', 'Empty model', 'Prázdny model'].indexOf(title) != -1)
+            title = mt('empty_model');
+        $('<option/>').val(i).text(title).appendTo(this.dom_model_keuze);
+        if (this.current_model_fn === fn) $(this.dom_model_keuze).val(i);
+    }
+};
+
+// Called when the interface language changes: rebuild the demo dropdown
+// and load the same demo in the new language. A model the user typed or
+// edited is kept and its keywords are translated to the new language.
+ModelleertaalApp.prototype.switch_language = function(lang) {
+    // remember which demo is loaded (before the dropdown is rebuilt)
+    if (!this.current_model_fn) {
+        var selected = $(this.dom_model_keuze).val();
+        if (selected !== null && selected !== '' && this.model_index[selected])
+            this.current_model_fn = this.model_index[selected].url.split('/').pop();
+    }
+    this.dropdown_update();
+
+    // has the user typed or edited a model of their own?
+    var typed = false;
+    if (this.CodeMirrorActive) {
+        typed = (this.modelregels_editor.getValue().trim() !== '' &&
+                 this.modelregels_editor.getValue() !== this._loaded_modelregels) ||
+                (this.startwaarden_editor.getValue().trim() !== '' &&
+                 this.startwaarden_editor.getValue() !== this._loaded_startwaarden);
+    } else {
+        typed = ($(this.dom_modelregels).val().trim() !== '' &&
+                 $(this.dom_modelregels).val() !== this._loaded_modelregels) ||
+                ($(this.dom_startwaarden).val().trim() !== '' &&
+                 $(this.dom_startwaarden).val() !== this._loaded_startwaarden);
+    }
+    if (typed) {
+        // keep the user's model, translate the modelling-language
+        // keywords to the new language
+        if (typeof mt_translate_keywords === 'function') {
+            if (this.CodeMirrorActive) {
+                this.modelregels_editor.setValue(mt_translate_keywords(this.modelregels_editor.getValue(), lang));
+                this.startwaarden_editor.setValue(mt_translate_keywords(this.startwaarden_editor.getValue(), lang));
+            } else {
+                $(this.dom_modelregels).val(mt_translate_keywords($(this.dom_modelregels).val(), lang));
+                $(this.dom_startwaarden).val(mt_translate_keywords($(this.dom_startwaarden).val(), lang));
+            }
+        }
+        return;
+    }
+
+    // no user model: load the same demo in the new language
+    if (this.current_model_fn && typeof mt_model_counterpart === 'function') {
+        var new_fn = mt_model_counterpart(this.current_model_fn, lang);
+        var self = this;
+        var found = this.model_index.findIndex(function(element) {
+            return element.url.indexOf('/' + new_fn) !== -1;
+        });
+        if (found !== -1) {
+            $(this.dom_model_keuze).val(found);
+            this.current_model_fn = new_fn;
+            this.load_model_xml_from_url(this.model_index[found].url);
+        }
     }
 };
 
@@ -929,6 +1027,7 @@ ModelleertaalApp.prototype.dropdown_load_model = function() {
     var model_keuze = $(this.dom_model_keuze).val();
 
     url = this.model_index[model_keuze].url;
+    this.current_model_fn = url.split('/').pop();
     var myRe = /\/([^.]+)/g;
 
     var rel_link = this.rel_url + 'index.html#model=' + myRe.exec(url)[1];
@@ -978,6 +1077,9 @@ ModelleertaalApp.prototype.read_file = function(evt) {
     var r = new FileReader();
     r.onload = function(e) {
       console.log(e.target.result);
+      // a file from the user's computer is not a demo: switching
+      // language must not replace it with a demo of the new language
+      self.current_model_fn = null;
       self.read_model_from_xml(e.target.result);
       self.init_app();
     };
@@ -998,7 +1100,7 @@ ModelleertaalApp.prototype.download_model = function() {
     this.model.N = this.N;
   }
 
-  this.save_string(this.model.createBogusXMLString(), filename);
+  this.save_string(this.model.createBogusXMLString(mt_lang), filename);
 };
 
 
@@ -1096,18 +1198,18 @@ ModelleertaalApp.prototype.setup_run = function() {
     console.log('model = ', this.model);
 
   if (this.N > 1e6) {
-    alert('N te groot!');
-    throw new Error('N te groot!');
+    alert(mt('n_too_big'));
+    throw new Error(mt('n_too_big'));
   }
 
-  this.print_status("Run started...");
+  this.print_status(mt('run_started'));
   console.log("Run started...");
 
   try {
     this.evaluator = new evaluator_js.ModelregelsEvaluator(this.model, this.debug);
   } catch (err) {
-    this.print_status("Model niet in orde.", err.message.replace(/\n/g, "<br>"));
-    alert("Model niet in orde: \n" + err.message);
+    this.print_status(mt('model_not_ok'), err.message.replace(/\n/g, "<br>"));
+    alert(mt('model_not_ok_alert') + err.message);
     this.highlight_error(err.parser_line, err.parser_name);
 		return false;
   }
@@ -1125,22 +1227,22 @@ ModelleertaalApp.prototype.do_run = function() {
     this.results = this.evaluator.result;
   } catch (err) {
 		if (err instanceof EvalError) {
-			alert("Model niet in orde:\nVariable niet gedefineerd in startwaarden?\n" + err.message);
+			alert(mt('var_not_in_start') + err.message);
 		} else {
-			alert("Model niet in orde:\n" + err.message);
+			alert(mt('model_not_ok_alert') + err.message);
 		}
-    this.print_status("Fout in model.", err.message.replace(/\n/g, "<br>"));
+    this.print_status(mt('error_in_model'), err.message.replace(/\n/g, "<br>"));
     this.highlight_error(err.parser_line, err.parser_name);
     return false;
 	}
 
   var N_iterations = this.results.length-1;
   if (!run_result.tracing) {
-    this.print_status("Klaar na "+N_iterations+" iteraties.");
+    this.print_status(mt('done_after', N_iterations));
        this.tracing = false;
     this.remove_highlight_trace();
   } else {
-    this.print_status("Debugger in iteratie "+ N_iterations);
+    this.print_status(mt('debugger_in', N_iterations));
     this.highlight_trace(run_result.lineno+1);
   }
 
@@ -1244,9 +1346,9 @@ ModelleertaalApp.prototype.table_row = function(rowIndex) {
           res = fix(res.toPrecision(this.precision));
       } else {  // -- boolean
           if (res) {
-            res = 'Waar';
+            res = mt('bool_true');
           } else {
-            res = 'Onwaar';
+            res = mt('bool_false');
           }
       }
       row.append($('<td>').text(res));
@@ -1272,7 +1374,7 @@ ModelleertaalApp.prototype.print_table = function(limit) {
     if (limit != this.results.length && i == Math.floor(limit / 2) - 1) {
       var truncrow = $('<tr>');
       truncrow.append($('<td>')
-        .text('... Tabel ingekort. Klik voor meer rijen ...')
+        .text(mt('table_truncated'))
         .attr('colspan', this.results.length + 1)
         .css({
           'text-align': 'left',
@@ -1359,9 +1461,9 @@ ModelleertaalApp.prototype.toggle_plot_mode = function() {
 
   var msg = "";
   if (this.multiplot) {
-     msg = 'Terug naar enkele grafiek';
+     msg = mt('back_to_single');
   } else {
-     msg = 'Plot meerdere grafieken';
+     msg = mt('plot_multiple');
   }
 
   $("#multiplot").html(msg).addClass("multiplot");
@@ -1598,7 +1700,7 @@ ModelleertaalApp.prototype.plot_graph = function(dataset) {
         });
 
   $("#plot_yaxis").hover(function() {
-        $(this).css('cursor','pointer').attr('title', 'Klik op de as om de schaal te wijzigen (autoscale aan/uit).');
+        $(this).css('cursor','pointer').attr('title', mt('axis_click_title'));
     });
 }; // plot_graph()
 
@@ -1627,6 +1729,10 @@ ModelleertaalApp.prototype.init_app = function() {
     $(this.dom_modelregels).val(this.model.modelregels);
     $(this.dom_startwaarden).val(this.model.startwaarden);
   }
+  // remember the model as loaded, so that switching language can tell
+  // an untouched demo apart from a model the user typed or edited
+  this._loaded_modelregels = this.model.modelregels;
+  this._loaded_startwaarden = this.model.startwaarden;
   if (this.model.N) $(this.dom_nbox).val(this.model.N);
 
   this.results = [];
@@ -1642,7 +1748,7 @@ ModelleertaalApp.prototype.init_app = function() {
   $(this.dom_x_var).empty();
   $('<option/>').val('').text('auto').appendTo(this.dom_x_var);
   $('<option/>').val('').text('auto').appendTo(this.dom_y_var);
-  this.print_status("Status: Model geladen.", "Model geladen. Geen data. Druk op Run!");
+  this.print_status(mt('model_loaded_status'), mt('model_loaded_graph'));
   $(this.dom_datatable).empty();
 
 };
@@ -1748,12 +1854,12 @@ ModelleertaalApp.prototype.create_pgfplot = function() {
 		// Output PGFPlots plot
 
     if (!this.results_available()) {
-      alert('Geen resultaten. Druk eerst op Run!');
+      alert(mt('no_results_run'));
       return false;
     }
 
     if (this.multiplot) {
-      alert('Not Implemented! Dit werkt alleen met enkele grafiek');
+      alert(mt('not_impl_single'));
       return false;
     }
 
@@ -1800,12 +1906,12 @@ ModelleertaalApp.prototype.create_svgplot = function() {
   // Output SVG plot
 
   if (!this.results_available()) {
-    alert('Geen resultaten. Druk eerst op Run!');
+    alert(mt('no_results_run'));
     return false;
   }
 
   if (this.multiplot) {
-    alert('Not Implemented! Dit werkt alleen met enkele grafiek');
+    alert(mt('not_impl_single'));
     return false;
   }
 
@@ -2861,7 +2967,7 @@ case 44:return 5
 break;
 }
 },
-rules: [/^(?:\s+)/i,/^(?:\t+)/i,/^(?:'[^\n]*)/i,/^(?:\/\*(.|\n|\r)*?\*\/)/i,/^(?:\/\/[^\n]*)/i,/^(?:#[^\n]*)/i,/^(?:\()/i,/^(?:\))/i,/^(?:pi\b)/i,/^(?:π)/i,/^(?:==)/i,/^(?:>=)/i,/^(?:<=)/i,/^(?:>)/i,/^(?:<)/i,/^(?:of\b)/i,/^(?:\|\|)/i,/^(?:en\b)/i,/^(?:&&)/i,/^(?:!|niet\b)/i,/^(?:onwaar\b)/i,/^(?:waar\b)/i,/^(?:=)/i,/^(?::=)/i,/^(?:[0-9]*["."","][0-9]+([Ee][+-]?[0-9]+)?)/i,/^(?:[0-9]+["."","][0-9]*([Ee][+-]?[0-9]+)?)/i,/^(?:[0-9]+([Ee][+-]?[0-9]+)?)/i,/^(?:²)/i,/^(?:³)/i,/^(?:\^)/i,/^(?:\+)/i,/^(?:-)/i,/^(?:\*)/i,/^(?:\/)/i,/^(?:eindals\b)/i,/^(?:als\b)/i,/^(?:dan\b)/i,/^(?:stop\b)/i,/^(?:anders\b)/i,/^(?:print\b)/i,/^(?:;)/i,/^(?:\.\.\.)/i,/^(?:…)/i,/^(?:[a-zA-Z\x7f-\uffff][a-zA-Z\x7f-\u00b1\u00b4-\uffff0-9_"\]""\|"{}"["]*)/i,/^(?:$)/i],
+rules: [/^(?:\s+)/i,/^(?:\t+)/i,/^(?:'[^\n]*)/i,/^(?:\/\*(.|\n|\r)*?\*\/)/i,/^(?:\/\/[^\n]*)/i,/^(?:#[^\n]*)/i,/^(?:\()/i,/^(?:\))/i,/^(?:pi\b)/i,/^(?:π)/i,/^(?:==)/i,/^(?:>=)/i,/^(?:<=)/i,/^(?:>)/i,/^(?:<)/i,/^(?:of\b|or\b|alebo\b)/i,/^(?:\|\|)/i,/^(?:en\b|and\b)/i,/^(?:&&)/i,/^(?:!|niet\b|not\b|nie\b)/i,/^(?:onwaar\b|false\b|nepravda\b)/i,/^(?:waar\b|true\b|pravda\b)/i,/^(?:=)/i,/^(?::=)/i,/^(?:[0-9]*["."","][0-9]+([Ee][+-]?[0-9]+)?)/i,/^(?:[0-9]+["."","][0-9]*([Ee][+-]?[0-9]+)?)/i,/^(?:[0-9]+([Ee][+-]?[0-9]+)?)/i,/^(?:²)/i,/^(?:³)/i,/^(?:\^)/i,/^(?:\+)/i,/^(?:-)/i,/^(?:\*)/i,/^(?:\/)/i,/^(?:eindals\b|endif\b|koniecak\b)/i,/^(?:als\b|if\b|ak\b)/i,/^(?:dan\b|then\b|potom\b)/i,/^(?:stop\b)/i,/^(?:anders\b|else\b|inak\b)/i,/^(?:print\b)/i,/^(?:;)/i,/^(?:\.\.\.)/i,/^(?:…)/i,/^(?:[a-zA-Z\x7f-\uffff][a-zA-Z\x7f-\u00b1\u00b4-\uffff0-9_"\]""\|"{}"["]*)/i,/^(?:$)/i],
 conditions: {"INITIAL":{"rules":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44],"inclusive":true}}
 });
 return lexer;

@@ -13,7 +13,7 @@ C = 8600
 yB = 1,12
 </startwaarden>
 <modelregels>
-// Examen VWO 2015-I
+// 2015-I
 // Sprong bij volleybal
 Fz= -m * g
 als (y < yB) dan

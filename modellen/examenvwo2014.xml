@@ -3,8 +3,7 @@ N=500
 <startwaarden>
 // Startwaarden
 // in SI-eenheden
-t = 0  // niet in examen!
-dt = 0,01
+t = 0  dt = 0,01
 x = 0
 y = 2,5
 g = 9,81
@@ -14,7 +13,7 @@ vx = v0*cos(alfa)
 vy = v0*sin(alfa)
 </startwaarden>
 <modelregels>
-//Examen VWO 2014-II
+//2014-II
 // Kogelstoten
 x = x + vx*dt
 y = y + vy*dt

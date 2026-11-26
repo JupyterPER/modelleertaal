@@ -1,0 +1,34 @@
+<modelleertaal>
+N=500
+<starthodnoty>
+// startovacie hodnoty
+// v SI jednotkách
+v = 0
+x = 0
+t = 0
+dt = 0,01
+m_traktor = 4500
+m_vozik = 7000
+m_blok = 5000
+m_celk = m_traktor + m_vozik + m_blok
+F_motor = 45000
+retaz_faktor = 0,081
+F0 = 15e3
+c = 1,2
+</starthodnoty>
+<modelpravidla>
+// 2013-II
+// Ťahanie traktorom
+x_blok = retaz_faktor * x
+ak x_blok > 6,8 potom
+ x_blok = 6,8
+koniecak
+Fod = F0 + c*m_blok*x_blok
+Fvys = F_motor - Fod
+a = Fvys / m_celk
+v = v + a*dt
+x = x + v*dt
+t = t + dt
+ak v<0 potom stop koniecak
+</modelpravidla>
+</modelleertaal>

@@ -1,0 +1,32 @@
+<modelleertaal>
+N=500
+<startvalues>
+// Start values
+// in SI units
+angle = 75
+sAB = 2.00
+sBC = 7.00
+s = 0
+v = 0
+t = 0
+dt = 0.001
+m = 70
+g = 9.81
+k = 0.21
+</startvalues>
+<modelrules>
+//2017-II
+//X-Stream
+sAC = sAB + sBC
+if sAC > s > sAB then angle = 75/2 endif
+if s > sAC then angle = 0 endif
+F_forward = m * g * sin(angle)
+Fdrag = k * m * g * cos(angle)
+Fres = F_forward - Fdrag
+a = Fres / m
+v = v + a * dt
+s = s + v * dt
+t = t + dt
+if t > 2.5 then stop endif
+</modelrules>
+</modelleertaal>

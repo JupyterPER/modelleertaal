@@ -1,0 +1,30 @@
+<modelleertaal>
+N=500
+<starthodnoty>
+t = 0
+dt = 10
+R_zeme = 5,371E6
+M_zeme = 5,972E24
+G = 6,6726E-11
+m_vytah = 1000
+m_palivo = 10000
+horoteplo = 30E6
+x = 0
+v = 27,8
+</starthodnoty>
+<modelpravidla>
+rx = R_zeme + x
+m_celk = m_vytah + m_palivo
+Fg = G * M_zeme * m_celk / rx^2
+Fodstre = m_celk * 4*pi^2 *rx / (24*3600)^2
+Fmotor = Fg - Fodstre
+dx = v * dt
+x = x + dx
+dW = Fmotor * dx
+dm_palivo = dW/horoteplo
+m_palivo = m_palivo - dm_palivo
+ak x > 4,0E7 potom stop koniecak
+t = t + dt
+</modelpravidla>
+
+</modelleertaal>

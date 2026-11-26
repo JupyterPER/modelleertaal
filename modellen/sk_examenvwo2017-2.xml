@@ -1,0 +1,32 @@
+<modelleertaal>
+N=500
+<starthodnoty>
+// Startovacie hodnoty
+// v SI jednotkách
+uhol = 75
+sAB = 2,00
+sBC = 7,00
+s = 0
+v = 0
+t = 0
+dt = 0,001
+m = 70
+g = 9,81
+k = 0,21
+</starthodnoty>
+<modelpravidla>
+//2017-II
+//X-Stream
+sAC = sAB + sBC
+ak sAC > s > sAB potom uhol = 75/2 koniecak
+ak s > sAC potom uhol = 0 koniecak
+F_vpred = m * g * sin(uhol)
+Fodpor = k * m * g * cos(uhol)
+Fvys = F_vpred - Fodpor
+a = Fvys / m
+v = v + a * dt
+s = s + v * dt
+t = t + dt
+ak t > 2,5 potom stop koniecak
+</modelpravidla>
+</modelleertaal>

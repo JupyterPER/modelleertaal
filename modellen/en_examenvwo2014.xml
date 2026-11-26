@@ -1,0 +1,26 @@
+<modelleertaal>
+N=500
+<startvalues>
+// Start values
+// in SI units
+t = 0  dt = 0.01
+x = 0
+y = 2.5
+g = 9.81
+angle = 45
+v0 = 12
+vx = v0*cos(angle)
+vy = v0*sin(angle)
+</startvalues>
+<modelrules>
+//2014-II
+// Shot put
+x = x + vx*dt
+y = y + vy*dt
+vy = vy - g*dt
+t = t + dt
+if y < 0 then
+stop
+endif
+</modelrules>
+</modelleertaal>

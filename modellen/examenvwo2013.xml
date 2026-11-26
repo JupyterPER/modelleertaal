@@ -17,7 +17,7 @@ F0 = 15e3
 c = 1,2
 </startwaarden>
 <modelregels>
-// Examen VWO 2013-II
+// 2013-II
 // Trekkertrek
 xblok = kettingfactor * x
 als xblok > 6,8 dan

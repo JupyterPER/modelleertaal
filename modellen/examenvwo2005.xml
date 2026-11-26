@@ -1,7 +1,7 @@
 <modelleertaal>
 N=500
 <modelregels>
-'Examen VWO 2005-I Champignon
+'2005-I Champignon
 Fz = m * 9,81
 Fw = k * Opp * v^2
 Fr = Fz - Fw

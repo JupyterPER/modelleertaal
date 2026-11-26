@@ -15,7 +15,7 @@ g = 9,81
 k = 0,21
 </startwaarden>
 <modelregels>
-//Examen VWO 2017-II
+//2017-II
 //X-Stream
 sAC = sAB + sBC
 als sAC > s > sAB dan hoek = 75/2 eindals

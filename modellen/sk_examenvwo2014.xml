@@ -1,0 +1,26 @@
+<modelleertaal>
+N=500
+<starthodnoty>
+// Startovacie hodnoty
+// v SI jednotkách
+t = 0  dt = 0,01
+x = 0
+y = 2,5
+g = 9,81
+uhol = 45
+v0 = 12
+vx = v0*cos(uhol)
+vy = v0*sin(uhol)
+</starthodnoty>
+<modelpravidla>
+//2014-II
+// Vrh guľou
+x = x + vx*dt
+y = y + vy*dt
+vy = vy - g*dt
+t = t + dt
+ak y < 0 potom
+stop
+koniecak
+</modelpravidla>
+</modelleertaal>

@@ -1,0 +1,49 @@
+<modelleertaal>
+N = 5000
+<startvalues>
+t = 0 's
+dt = 0.001 's
+s = 0 'm
+v = 0 'm
+m = 69 + 14.5 'kg
+angle = 42 'degrees
+g = 9.81 'm/s2
+f = 0.25
+h = 12
+</startvalues>
+<modelrules>
+'2021-III Kayak-jumping
+
+'This model consists of two parts:
+'* ramp
+'* horizontal launch
+
+if s < 23.8 then
+  'ramp
+  if s > 17.9 then angle = 0 endif
+  if s > 20 then angle = -42 endif
+  F_along = m*g*sin(angle)
+  Fn = m*g*cos(angle)
+  Fdrag = f*Fn
+  Fres = F_along - Fdrag
+  a = Fres / m
+  v = v + a * dt
+  s = s + v * dt
+
+  vx = v * cos(angle)
+  vy = -v * sin(angle)
+else
+  'horizontal launch
+  vy = vy - g * dt
+  v = sqrt(vx^2+vy^2)
+endif
+
+if  h < 0 then stop endif
+
+Epot = m*g*h
+Ekin = 1/2*m*v^2
+
+h = h + vy * dt
+t = t + dt
+</modelrules>
+</modelleertaal>

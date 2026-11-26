@@ -1,0 +1,28 @@
+<modelleertaal>
+N=500
+<startvalues>
+k = 2125      'fuel consumption
+m_fuel = 255000   'fuel mass
+m_rocket = 170000   'rocket mass
+m_capsule = 7500     'capsule mass
+g = 9.81
+c = 3000
+v = 0
+dt = 0.1
+t = 0
+</startvalues>
+<modelrules>
+dm = k * dt
+m_fuel = m_fuel - dm
+if m_fuel <= 0 then
+    stop
+endif
+m = m_rocket + m_capsule + m_fuel
+Fg = m * g
+Fthrust = c * k
+Fres = Fthrust - Fg
+a = Fres / m
+v = v + a * dt
+t = t + dt
+</modelrules>
+</modelleertaal>

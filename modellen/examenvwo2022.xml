@@ -1,7 +1,7 @@
 <modelleertaal>
 N=10000
 <modelregels>
-'Examen VWO 2022-I
+'2022-I
 dx = vx * dt
 x = x + dx
 dvy = g * dt

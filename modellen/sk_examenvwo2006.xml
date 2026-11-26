@@ -1,0 +1,28 @@
+<modelleertaal>
+N=500
+<starthodnoty>
+k = 2125      'spotreba paliva
+m_palivo = 255000   'hmotnosť paliva
+m_raketa = 170000   'hmotnosť rakety
+m_kapsula = 7500     'hmotnosť kapsuly
+g = 9,81
+c = 3000
+v = 0
+dt = 0,1
+t = 0
+</starthodnoty>
+<modelpravidla>
+dm = k * dt
+m_palivo = m_palivo - dm
+ak m_palivo <= 0 potom
+    stop
+koniecak
+m = m_raketa + m_kapsula + m_palivo
+Ft = m * g
+Ftah = c * k
+Fvys = Ftah - Ft
+a = Fvys / m
+v = v + a * dt
+t = t + dt
+</modelpravidla>
+</modelleertaal>

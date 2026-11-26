@@ -11,7 +11,7 @@ k = 1,62
 Frol = 76
 </startwaarden>
 <modelregels>
-//Examen VWO 2018-I
+//2018-I
 //Uitrijden van een auto
 Flucht = k * v^2
 Fres = Flucht + Frol

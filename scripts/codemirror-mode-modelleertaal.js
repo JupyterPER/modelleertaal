@@ -20,8 +20,32 @@ CodeMirror.defineMode("modelleertaal", function() {
     for (var i = 0; i < words.length; ++i) obj[words[i]] = true;
     return obj;
   }
-  var keywords = words("als dan anders eindals stop");
-  var atoms = words("waar onwaar niet");
+  // The keyword lists are taken from mt_syntax (i18n.js) when available,
+  // so a new language only has to be added there. The words below are a
+  // fallback for when i18n.js is not loaded.
+  var keywords, atoms;
+  if (typeof mt_syntax !== "undefined" && mt_syntax.keywords) {
+    var control = {if: 1, then: 1, else: 1, endif: 1, stop: 1, print: 1};
+    var kw = [], at = [];
+    var table = mt_syntax.keywords;
+    for (var key in table) if (table.hasOwnProperty(key)) {
+      for (var lang in table[key]) if (table[key].hasOwnProperty(lang)) {
+        var w = table[key][lang];
+        if (/^[a-z]+$/i.test(w)) (control[key] ? kw : at).push(w.toLowerCase());
+      }
+    }
+    keywords = words(kw.join(" "));
+    atoms = words(at.join(" "));
+  } else {
+    keywords = words("als dan anders eindals stop " +
+                     "if then else endif " +
+                     "ak potom inak koniecak " +
+                     "print");
+    atoms = words("waar onwaar niet " +
+                  "true false not " +
+                  "pravda nepravda nie " +
+                  "en of or and alebo");
+  }
 
   var isOperatorChar = /[+\-*&%=<>!|\/]/;
 

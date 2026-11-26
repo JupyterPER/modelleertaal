@@ -179,48 +179,56 @@ Do not edit below this line: Change config.js above!
 
 
 <body>
+    <script src="scripts/i18n.js"></script>
     <div id="werkBlad">
         <!-- CSS zorg voor met werkvlak met schaduw -->
         <h2><a id="title" href="https://github.com/tomkooij/modelleertaal">Modelleertaal</a></h2>
         <p>
+            <span data-i18n="language">Language:</span>
+            <select id="language_selector">
+                <option value="en">English</option>
+                <option value="nl">Nederlands</option>
+                <option value="sk">Slovenčina</option>
+            </select>
+            <p>
             <div>
-                Kies model:
+                <span data-i18n="choose_model">Kies model:</span>
                 <select id="model_keuze">
-                    <option value="0">models.js niet geladen!</option>
+                    <option value="0" data-i18n="models_not_loaded">models.js niet geladen!</option>
                 </select>
-                of:
-                <input id="enable_open_file_dialog" type="button" value="Bestanden...">
+                <span data-i18n="or_colon">of:</span>
+                <input id="enable_open_file_dialog" type="button" data-i18n-value="files_dots" value="Bestanden...">
                 <p>
                 <span id="open_file_dialog">
-                    Bestanden van/naar computer:
+                    <span data-i18n="files_from_to">Bestanden van/naar computer:</span>
                     <input id="fileinput" type="file" style="width:0px">
-                    <button id="stupid_hack" onclick="fileinput.click()">Open bestand</button>
-                    <input id="download_xml" type="button" value="Sla op (download) als:">
+                    <button id="stupid_hack" onclick="fileinput.click()" data-i18n="open_file">Open bestand</button>
+                    <input id="download_xml" type="button" data-i18n-value="save_as" value="Sla op (download) als:">
                     <input type="text" id="xml_filename" value="model.xml" size=15><br>
                 </span>
             </div>
     </div>
     <div id="werkBlad">
         <div>
-            <input id="run" type="button" value="RUN!">
-            Aantal iteraties = <input type="text" id="NBox" value="1000" size=5>.
+            <input id="run" type="button" data-i18n-value="run" value="RUN!">
+            <span data-i18n="n_iterations">Aantal iteraties =</span> <input type="text" id="NBox" value="1000" size=5>.
             <span id="continue_dialog">
-                <input id="continue" type="button" value="Voeg toe:">
+                <input id="continue" type="button" data-i18n-value="add" value="Voeg toe:">
                 <input type="text" id="NBoxContinue" value="10" size=3>
-                iteraties.
+                <span data-i18n="iterations_word">iteraties.</span>
             </span>
             <span id="debugger_dialog">
-                Debugger:
-                <input id="trace" type="button" value="Volgende regel">
+                <span data-i18n="debugger">Debugger:</span>
+                <input id="trace" type="button" data-i18n-value="next_line" value="Volgende regel">
             </span>
             <div>
                 <table class="app">
                     <tr>
                         <td>
-                            Status: <span id="status_bar"></span>
+                            <span data-i18n="status">Status:</span> <span id="status_bar"></span>
                         </td>
-                        <td>Modelregels:</td>
-                        <td>Startwaarden:</td>
+                        <td data-i18n="model_rules">Modelregels:</td>
+                        <td data-i18n="start_values">Startwaarden:</td>
                     </tr>
                     <tr>
 
@@ -229,17 +237,17 @@ Do not edit below this line: Change config.js above!
                             <p>
                             <table class="plot_dialog">
                               <tr>
-                                <td> verticaal: </td>
+                                <td> <span data-i18n="vertical">verticaal:</span> </td>
                                 <td rowspan="2" id="select_graph">
                                     <select id="y_var">
                                       <option value=""></option>
                                     </select>
                                 </td>
-                                <td> horizontaal:
+                                <td> <span data-i18n="horizontal">horizontaal:</span>
                                     <select id="x_var">
                                       <option value=""></option>
                                     </select>
-                                    <input id="plot" type="button" value="Plot!">
+                                    <input id="plot" type="button" data-i18n-value="plot" value="Plot!">
                                 </td>
                               </tr>
                               <tr>
@@ -254,10 +262,10 @@ Do not edit below this line: Change config.js above!
                               </tr>
                             </table>
                         </td>
-                        <td style="vertical-align:top" width=300px><textarea id="modelregels" rows=15 cols=30>//Modelregels:</textarea>
+                        <td style="vertical-align:top" width=300px><textarea id="modelregels" rows=15 cols=30 data-i18n-value="comment_modelrules">//Modelregels:</textarea>
                             <p><div id="clickdata"></div>
                         </td>
-                        <td style="vertical-align:top" width=200px align="top"><textarea id="startwaarden" rows=15 cols=20>//Startwaarden:</textarea></td>
+                        <td style="vertical-align:top" width=200px align="top"><textarea id="startwaarden" rows=15 cols=20 data-i18n-value="comment_startvalues">//Startwaarden:</textarea></td>
                     </tr>
                 </table>
             </div>
@@ -265,15 +273,48 @@ Do not edit below this line: Change config.js above!
     </div>
 
     <div id="werkBlad">
-        <div id="datatable">Hier komt een tabel...</div>
+        <div id="datatable" data-i18n="table_placeholder">Hier komt een tabel...</div>
     </div>
 
     <div id="werkBlad">
-        <div id="hack_toggle">Klik voor meer opties...</div>
+        <div id="syntax_help_toggle" data-i18n="help_toggle">Syntax help...</div>
+        <div id="syntax_help" style="display:none">
+            <h3 data-i18n="help_title">Modelling language syntax</h3>
+            <p data-i18n="help_intro">Keywords of the modelling language in English, Dutch and Slovak. All three keyword sets are accepted in every model, whatever the language of this page.</p>
+            <table class="app help_table">
+                <tr>
+                    <th data-i18n="col_function">Function</th>
+                    <th data-i18n="col_en">English</th>
+                    <th data-i18n="col_nl">Dutch</th>
+                    <th data-i18n="col_sk">Slovak</th>
+                </tr>
+                <tr><td data-i18n="kw_if"></td><td><code>if</code></td><td><code>als</code></td><td><code>ak</code></td></tr>
+                <tr><td data-i18n="kw_then"></td><td><code>then</code></td><td><code>dan</code></td><td><code>potom</code></td></tr>
+                <tr><td data-i18n="kw_else"></td><td><code>else</code></td><td><code>anders</code></td><td><code>inak</code></td></tr>
+                <tr><td data-i18n="kw_endif"></td><td><code>endif</code></td><td><code>eindals</code></td><td><code>koniecak</code></td></tr>
+                <tr><td data-i18n="kw_stop"></td><td><code>stop</code></td><td><code>stop</code></td><td><code>stop</code></td></tr>
+                <tr><td data-i18n="kw_print"></td><td><code>print</code></td><td><code>print</code></td><td><code>print</code></td></tr>
+                <tr><td data-i18n="kw_assign"></td><td><code>a = 5</code></td><td><code>a = 5</code></td><td><code>a = 5</code></td></tr>
+                <tr><td data-i18n="kw_eq"></td><td><code>==</code></td><td><code>==</code></td><td><code>==</code></td></tr>
+                <tr><td data-i18n="kw_and"></td><td><code>and</code> / <code>&amp;&amp;</code></td><td><code>en</code> / <code>&amp;&amp;</code></td><td><code>&amp;&amp;</code></td></tr>
+                <tr><td data-i18n="kw_or"></td><td><code>or</code> / <code>||</code></td><td><code>of</code> / <code>||</code></td><td><code>alebo</code> / <code>||</code></td></tr>
+                <tr><td data-i18n="kw_not"></td><td><code>not</code> / <code>!</code></td><td><code>niet</code> / <code>!</code></td><td><code>nie</code> / <code>!</code></td></tr>
+                <tr><td data-i18n="kw_true"></td><td><code>true</code></td><td><code>waar</code></td><td><code>pravda</code></td></tr>
+                <tr><td data-i18n="kw_false"></td><td><code>false</code></td><td><code>onwaar</code></td><td><code>nepravda</code></td></tr>
+                <tr><td data-i18n="kw_comment"></td><td><code>'</code> ...</td><td><code>'</code> ...</td><td><code>'</code> ...</td></tr>
+                <tr><td data-i18n="kw_start_block"></td><td><code>&lt;startvalues&gt;</code></td><td><code>&lt;startwaarden&gt;</code></td><td><code>&lt;starthodnoty&gt;</code></td></tr>
+                <tr><td data-i18n="kw_rules_block"></td><td><code>&lt;modelrules&gt;</code></td><td><code>&lt;modelregels&gt;</code></td><td><code>&lt;modelpravidla&gt;</code></td></tr>
+                <tr><td data-i18n="kw_n"></td><td><code>N = 1000</code></td><td><code>N = 1000</code></td><td><code>N = 1000</code></td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div id="werkBlad">
+        <div id="hack_toggle" data-i18n="more_options">Klik voor meer opties...</div>
         <div id="hacks">
-            <input id="set_max_rows" type="button" value="Reduceer aantal punten in plot tot maximaal: ">
+            <input id="set_max_rows" type="button" data-i18n-value="reduce_points" value="Reduceer aantal punten in plot tot maximaal: ">
             <input type="text" id="max_rows" value="100" size=5><br>
-            <input id="set_precision" type="button" value="Stel het aantal significante cijfer in op: ">
+            <input id="set_precision" type="button" data-i18n-value="set_precision" value="Stel het aantal significante cijfer in op: ">
             <input type="text" id="precision" value="4" size=5><br>
             <input id="download_svg" type="button" value="Download plot as SVG:">
             <input type="text" id="svg_filename" value="plot.svg" size=15><br>
@@ -283,10 +324,9 @@ Do not edit below this line: Change config.js above!
             <input type="text" id="tsv_filename" value="model_data.tsv" size=15><br>
         </div>
     </div>
-
     <div id="werkBlad">
         <div>
-            <input id="toggle_profiel" type="button" value="Toggle profiel: Meer/minder knoppen">
+            <input id="toggle_profiel" type="button" data-i18n-value="toggle_profile" value="Toggle profiel: Meer/minder knoppen">
         </div>
     </div>
 
@@ -311,6 +351,17 @@ Do not edit below this line: Change config.js above!
             alert('modelleertaal-app.browser.js not found or not loaded!');
         }
 
+        // i18n: set editor placeholders to the active language *before*
+        // CodeMirror takes over the textareas.
+        (function() {
+            var mr = document.getElementById('modelregels');
+            var sw = document.getElementById('startwaarden');
+            var mr_defaults = ['//Modelregels:', '//Model rules:', '//Modelové pravidlá:'];
+            var sw_defaults = ['//Startwaarden:', '//Start values:', '//Startovacie hodnoty:'];
+            if (mr_defaults.indexOf(mr.value) != -1) mr.value = mt('comment_modelrules');
+            if (sw_defaults.indexOf(sw.value) != -1) sw.value = mt('comment_startvalues');
+        })();
+
         m = new modelleertaalapp_js.ModelleertaalApp({
             debug: true,
             model_index: model_index,
@@ -320,6 +371,33 @@ Do not edit below this line: Change config.js above!
 
         $(document).ready(function() {
             console.log("Start!");
+
+            // i18n: set up language selector
+            $('#language_selector').val(mt_lang);
+            mt_apply();
+            $('#language_selector').change(function() {
+                mt_set_lang($(this).val());
+                mt_apply();
+                // keep CodeMirror editor placeholders (e.g. "//Modelregels:") in sync
+                if (window.m && m.CodeMirrorActive) {
+                    var placeholders = [mt('comment_modelrules'), '//Modelregels:', mt('comment_startvalues'), '//Startwaarden:'];
+                    if (placeholders.indexOf(m.modelregels_editor.getValue()) != -1)
+                        m.modelregels_editor.setValue(mt('comment_modelrules'));
+                    if (placeholders.indexOf(m.startwaarden_editor.getValue()) != -1)
+                        m.startwaarden_editor.setValue(mt('comment_startvalues'));
+                }
+                // rebuild the demo dropdown for the new language and load
+                // the matching demo in that language (a typed/edited model
+                // is kept and its keywords are translated)
+                if (window.m) {
+                    m.switch_language(mt_lang);
+                }
+            });
+            $('#syntax_help_toggle').css({
+                'cursor': 'pointer'
+            }).click(function() {
+                $('#syntax_help').toggle();
+            });
 
             // customize titel
             if (m.version) {

@@ -13,7 +13,7 @@ t = 0
 dt = 5
 </startwaarden>
 <modelregels>
-// Examen VWO 2016-II
+// 2016-II
 // Jupiter Fly-by
 r = ((x - xj)^2+ y^2)^0,5
 a = G*M/r^2

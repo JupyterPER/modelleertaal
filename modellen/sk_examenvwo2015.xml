@@ -1,0 +1,32 @@
+<modelleertaal>
+N=500
+<starthodnoty>
+// startovacie hodnoty
+// SI jednotky
+t = 0
+dt = 0,001
+y = 0,68
+v = 0
+m = 85
+g = 9,81
+C = 8600
+yB = 1,12
+</starthodnoty>
+<modelpravidla>
+// 2015-I
+// Skok pri volejbale
+Ft = -m * g
+ak (y < yB) potom
+  Fodraz = C * (yB - y)
+inak
+  Fodraz = 0
+koniecak
+Fvys = Fodraz + Ft
+a = Fvys / m
+v = v + a * dt
+y = y + v * dt
+t = t + dt
+ak (v < 0) potom stop
+koniecak
+</modelpravidla>
+</modelleertaal>

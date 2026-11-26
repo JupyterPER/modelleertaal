@@ -1,0 +1,31 @@
+<modelleertaal>
+N=500
+<modelpravidla>
+'2005-I: Huba
+Ft = m * 9,81
+Fod = k * plocha * v^2
+Fvys = Ft - Fod
+a = Fvys/m
+v = v + a*dt
+x = x + v*dt
+ak t > 13 potom
+    plocha = plocha + dplocha
+koniecak
+ak plocha > 42,6 potom
+    plocha = 42,6
+koniecak
+t = t + dt
+
+</modelpravidla>
+<starthodnoty>
+m = 91
+k = 0,37
+plocha = 0,8
+v = 0
+x = 0
+t = 0
+dplocha = 1,1
+dt = 0,1
+
+</starthodnoty>
+</modelleertaal>

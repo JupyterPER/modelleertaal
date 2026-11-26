@@ -1,0 +1,27 @@
+<modelleertaal>
+N = 5000
+<starthodnoty>
+t = 0 's
+dt = 0,001 's
+s = 0 'm
+v = 0 'm
+m = 69 + 14,5 'kg
+uhol = 42 'stupne
+g = ... 'm/s2
+f = 0,25
+</starthodnoty>
+<modelpravidla>
+'2021-III Skok na kajaku
+ak s > 17,9 potom uhol = 0 koniecak
+ak s > 20 potom uhol = -42 koniecak
+F_rovnobezne = m*g*sin(uhol)
+Fn = ...
+Fodpor = f*Fn
+Fvys = F_rovnobezne - Fodpor
+a = Fvys / m
+v = ...
+s = s + v * dt
+ak s > 23,8 potom stop koniecak
+t = t + dt
+</modelpravidla>
+</modelleertaal>

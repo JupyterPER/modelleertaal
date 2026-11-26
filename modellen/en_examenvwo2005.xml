@@ -1,0 +1,31 @@
+<modelleertaal>
+N=500
+<modelrules>
+'2005-I: Mushroom
+Fg = m * 9.81
+Fdrag = k * area * v^2
+Fres = Fg - Fdrag
+a = Fres/m
+v = v + a*dt
+x = x + v*dt
+if t > 13 then
+    area = area + darea
+endif
+if area > 42.6 then
+    area = 42.6
+endif
+t = t + dt
+
+</modelrules>
+<startvalues>
+m = 91
+k = 0.37
+area = 0.8
+v = 0
+x = 0
+t = 0
+darea = 1.1
+dt = 0.1
+
+</startvalues>
+</modelleertaal>
